@@ -198,6 +198,7 @@ def test_output_formats():
 
 
 def test_newest_sessions_of_both_apps(tmp_path, monkeypatch):
+    monkeypatch.setenv("GEMINI_CLI_HOME", str(tmp_path))
     a = tmp_path / "cc" / "projects" / "p" / "a.jsonl"
     b = tmp_path / "cx" / "sessions" / "2026" / "12" / "29" / "rollout-b.jsonl"
     for p, src in ((a, CLAUDE), (b, CODEX)):
