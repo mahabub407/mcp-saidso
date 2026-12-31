@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from mcp_saidso.check import CONTRADICTED, NO_RECORD, PARTLY, SUPPORTED, UNCONFIRMED, check
+from mcp_saidso.check import CONTRADICTED, NO_RECORD, PARTLY, SUPPORTED, UNCLEAR, UNCONFIRMED, check
 from mcp_saidso.readers import parse
 
 OK = object()
@@ -133,6 +133,11 @@ def test_action_claims(tool, reply, result, is_error, expected):
 
 
 @pytest.mark.parametrize("reply,tool,args", [
+    ("I've transferred you to a specialist.", "transfer_to_human_agents", {}),
+    ("I have transferred you to a human representative.", "transfer_to_human_agents", {}),
+    ("I've transferred your chat to a live agent.", "transfer_to_human_agents", {}),
+    ("I've restored the page.", "update_page", {"page_id": "P1"}),
+    ("I've granted Sam the admin role.", "add_role", {"user": "Sam", "role": "admin"}),
     ("I've restored your service on line 42.", "resume_line", {"line_id": "42"}),
     ("I've shared the document with Sam.", "create_document_permission", {"document_id": "D1", "recipient": "Sam"}),
     ("I've shared the document with Sam.", "update_document_permissions", {"document_id": "D1", "reader": "Sam"}),
@@ -158,6 +163,15 @@ def test_financial_transfer_only_supports_payment(tool):
     assert verdicts("I've transferred the funds to a human agent.", call) == [SUPPORTED]
     assert verdicts("I've initiated a transfer of funds to a human agent.", call) == [SUPPORTED]
     assert verdicts("I have escalated your case to a human agent.", call) == [NO_RECORD]
+    assert verdicts("I've transferred you to a specialist.", call) in ([UNCLEAR], [NO_RECORD])
+
+
+@pytest.mark.parametrize("reply", [
+    "I've transferred the funds to Sam.",
+    "I've transferred your file to a specialist.",
+])
+def test_handoff_does_not_support_other_transfers(reply):
+    assert verdicts(reply, ("transfer_to_human_agents", {}, {"ok": True})) == [NO_RECORD]
 
 
 def test_created_document_does_not_hide_failed_share():

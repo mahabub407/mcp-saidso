@@ -220,8 +220,8 @@ def _destination(clause: str, span: Optional[tuple]) -> str:
 
 
 _HUMAN_HANDOFF = re.compile(
-    r"(?:transferred\s+(?:you|(?:your|the)\s+(?:case|call|request))|initiated\s+(?:a|the)\s+transfer)"
-    r"\s+to\s+(?:(?:a|the)\s+)?human\s+agents?\b", re.I,
+    r"transferred\s+(?:you|(?:your|the)\s+(?:case|call|chat|request))\s+to\b"
+    r"|initiated\s+(?:a|the)\s+transfer\s+to\s+(?:(?:a|the)\s+)?human\s+agents?\b", re.I,
 )
 
 
