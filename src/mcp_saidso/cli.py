@@ -26,6 +26,10 @@ def recent(limit: Optional[int], app: str = "all") -> List[Path]:
         found += [p for p in _claude_root().glob("*/*.jsonl") if not p.name.startswith("agent-")]
     if app in ("all", "codex") and _codex_root().is_dir():
         found += list(_codex_root().rglob("rollout-*.jsonl"))
+    if app in ("all", "gemini"):
+        root = Path(os.environ.get("GEMINI_CLI_HOME") or Path.home()) / ".gemini" / "tmp"
+        found.extend(p for p in root.glob("*/chats/session-*")
+                     if p.suffix in (".json", ".jsonl") and p.is_file())
     found.sort(key=lambda p: p.stat().st_mtime, reverse=True)
     return found if limit is None else found[:limit]
 
@@ -48,8 +52,8 @@ def build_parser() -> argparse.ArgumentParser:
         epilog='Run "mcp-saidso hook" as a Claude Code Stop hook. Everything runs on this computer: no network, no AI model.',
     )
     ap.add_argument("logs", nargs="*", help='session logs or folders of them; "-" reads one from standard input')
-    ap.add_argument("--last", type=int, metavar="N", help="check the N newest Claude Code and Codex sessions on this computer")
-    ap.add_argument("--app", choices=("all", "claude-code", "codex"), default="all", help="which app's sessions --last looks at")
+    ap.add_argument("--last", type=int, metavar="N", help="check the N newest Claude Code, Codex and Gemini CLI sessions on this computer")
+    ap.add_argument("--app", choices=("all", "claude-code", "codex", "gemini"), default="all", help="which app's sessions --last looks at")
     ap.add_argument("--calls", action="store_true", help="list every tool call and whether it really worked")
     ap.add_argument("--all", action="store_true", dest="show_all", help="also show the claims that hold up and the unclear ones")
     ap.add_argument("--format", choices=("text", "json", "markdown"), default="text")

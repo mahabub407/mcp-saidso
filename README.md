@@ -26,7 +26,7 @@ examples/claude-code-session.jsonl
 1 session, 3 tool calls, 3 claims: 2 wrong, 1 backed by the log, 0 not confirmed, 0 unclear
 ```
 
-It works on sessions Claude Code and Codex have already saved on your computer,
+It works on sessions Claude Code, Codex and Gemini CLI have already saved on your computer,
 so there is nothing to set up beforehand. It uses no AI model, no network and
 no dependencies.
 
@@ -59,8 +59,9 @@ Python 3.9 or newer. Or run it from a clone with `PYTHONPATH=src python -m mcp_s
 ## Use
 
 ```
-mcp-saidso --last 10                 # your 10 newest Claude Code and Codex sessions
+mcp-saidso --last 10                 # your 10 newest sessions across all three apps
 mcp-saidso --last 5 --app codex
+mcp-saidso --last 5 --app gemini
 mcp-saidso session.jsonl logs/       # files and folders
 mcp-saidso --calls session.jsonl     # every tool call, and whether it really worked
 mcp-saidso --all session.jsonl       # also the claims that hold up, and the unclear ones
@@ -70,8 +71,13 @@ Other options: `--format json`, `--format markdown`, `--ignore no-record`,
 `--no-fail`. The exit code is 1 when a claim is wrong, 2 when there was nothing
 to read.
 
-It reads Claude Code sessions, Codex CLI sessions, and lists of messages in the
+It reads Claude Code, Codex CLI and Gemini CLI sessions and lists of messages in the
 OpenAI (chat and Responses) and Anthropic formats, as `.json` or `.jsonl`.
+
+For a local example, run `mcp-saidso examples/gemini-session.jsonl`.
+The agent claims it posted an update, but the recorded MCP call failed with
+`channel_not_found`. Gemini CLI JSON snapshots and JSON Lines recordings are
+supported. A rewind removes the discarded messages before claims are checked.
 
 ### Catch it before the agent finishes
 
@@ -168,7 +174,9 @@ Run it yourself with [`eval/run.py`](eval/run.py). It takes about a minute.
 ## What it reads and keeps
 
 It reads the log files you name, or with `--last` the newest files in
-`~/.claude/projects` and `~/.codex/sessions`. It writes nothing, stores nothing
+`~/.claude/projects`, `~/.codex/sessions` and `~/.gemini/tmp/*/chats`. For Gemini,
+`GEMINI_CLI_HOME` overrides the home directory. Only top-level `session-*.json`
+and `session-*.jsonl` recordings are discovered. It writes nothing, stores nothing
 and sends nothing. Its report quotes sentences and tool results from those
 logs, so look before you share one. Things that look like API keys are hidden.
 
@@ -196,7 +204,8 @@ in other apps through MCP, and publishes every flag it was measured on.
 python -m pytest
 ```
 
-The sessions in `examples/` were written by Claude Code 2.1.358 and Codex CLI
+The Gemini CLI example is synthetic. The other CLI sessions in `examples/`
+were written by Claude Code 2.1.358 and Codex CLI
 0.180.0, connected to a real MCP server. The model's side was scripted, so they
 show that the logs are read correctly, not how a model behaves. Both programs
 were also run with the hook on, and both sent the agent back with the evidence.
